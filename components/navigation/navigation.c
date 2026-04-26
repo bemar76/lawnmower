@@ -23,6 +23,9 @@ void navigation_task(void *arg)
     nav_state_t state = NAV_STATE_FORWARD;
     ESP_LOGI(TAG, "Navigation task started");
 
+    /* Abort stepper burst immediately if a bumper is triggered */
+    stepper_set_abort_cb(bumper_any_pressed);
+
     while (1) {
         switch (state) {
 
@@ -55,6 +58,7 @@ void navigation_task(void *arg)
         case NAV_STATE_TURNING:
             ESP_LOGI(TAG, "Turning %d degrees", CFG_TURN_DEGREES);
             stepper_turn(CFG_TURN_DEGREES);
+            bumper_clear_latch();   /* fresh start after recovery */
             state = NAV_STATE_FORWARD;
             break;
         }

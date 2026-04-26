@@ -7,6 +7,12 @@
 
 static const char *TAG = "stepper";
 
+static bool (*s_abort_cb)(void) = NULL;
+
+void stepper_set_abort_cb(bool (*cb)(void))
+{
+    s_abort_cb = cb;
+}
 static void configure_output(int gpio)
 {
     gpio_config_t cfg = {
@@ -78,6 +84,7 @@ void stepper_forward(uint32_t steps)
     gpio_set_level(CFG_LEFT_EN_GPIO,   0);
     gpio_set_level(CFG_RIGHT_EN_GPIO,  0);
     for (uint32_t i = 0; i < steps; i++) {
+        if (s_abort_cb && s_abort_cb()) break;
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }
@@ -92,6 +99,7 @@ void stepper_backward(uint32_t steps)
     gpio_set_level(CFG_LEFT_EN_GPIO,   0);
     gpio_set_level(CFG_RIGHT_EN_GPIO,  0);
     for (uint32_t i = 0; i < steps; i++) {
+        if (s_abort_cb && s_abort_cb()) break;
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }
@@ -113,6 +121,7 @@ void stepper_turn(int degrees)
     gpio_set_level(CFG_LEFT_EN_GPIO,  0);
     gpio_set_level(CFG_RIGHT_EN_GPIO, 0);
     for (uint32_t i = 0; i < steps; i++) {
+        if (s_abort_cb && s_abort_cb()) break;
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }

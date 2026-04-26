@@ -8,3 +8,8 @@ void stepper_forward(uint32_t steps);
 void stepper_backward(uint32_t steps);
 void stepper_turn(int degrees);
 void stepper_stop(void);
+
+/* Set a callback that is polled every step.
+ * If it returns true the current move is aborted immediately.
+ * Pass NULL to disable. */
+void stepper_set_abort_cb(bool (*cb)(void));
