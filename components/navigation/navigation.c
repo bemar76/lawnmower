@@ -47,6 +47,8 @@ void navigation_task(void *arg)
 
         case NAV_STATE_OBSTACLE_DETECTED:
             ESP_LOGI(TAG, "Obstacle — reversing %lu steps", (unsigned long)CFG_REVERSE_STEPS);
+            stepper_set_abort_cb(NULL);   /* disable during recovery — latch still set */
+            bumper_clear_latch();
             state = NAV_STATE_REVERSING;
             break;
 
@@ -58,7 +60,8 @@ void navigation_task(void *arg)
         case NAV_STATE_TURNING:
             ESP_LOGI(TAG, "Turning %d degrees", CFG_TURN_DEGREES);
             stepper_turn(CFG_TURN_DEGREES);
-            bumper_clear_latch();   /* fresh start after recovery */
+            bumper_clear_latch();                        /* clear any hits during turn */
+            stepper_set_abort_cb(bumper_any_pressed);    /* re-enable for forward */
             state = NAV_STATE_FORWARD;
             break;
         }
