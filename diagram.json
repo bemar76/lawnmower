@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "author": "lawnmower",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "left_drv",  "top": -120, "left": -220, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "right_drv", "top":  120, "left": -220, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "sonar", "top": -200, "left": 120, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "bump0", "top": 260, "left": -280, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump1", "top": 260, "left": -220, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump2", "top": 260, "left": -160, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump3", "top": 260, "left": -100, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump4", "top": 320, "left": -280, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump5", "top": 320, "left": -220, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump6", "top": 320, "left": -160, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "bump7", "top": 320, "left": -100, "attrs": { "color": "green" } }
+  ],
+  "connections": [
+    ["esp:GND.1",   "left_drv:GND",  "black",  []],
+    ["esp:3V3",     "left_drv:VDD",  "red",    []],
+    ["esp:D25",     "left_drv:STEP", "yellow", []],
+    ["esp:D26",     "left_drv:DIR",  "blue",   []],
+    ["esp:D27",     "left_drv:EN",   "orange", []],
+    ["esp:GND.2",   "right_drv:GND",  "black",  []],
+    ["esp:3V3",     "right_drv:VDD",  "red",    []],
+    ["esp:D32",     "right_drv:STEP", "yellow", []],
+    ["esp:D33",     "right_drv:DIR",  "blue",   []],
+    ["esp:D14",     "right_drv:EN",   "orange", []],
+    ["esp:D5",      "sonar:TRIG", "purple", []],
+    ["esp:D18",     "sonar:ECHO", "cyan",   []],
+    ["esp:GND.3",   "sonar:GND",  "black",  []],
+    ["esp:3V3",     "sonar:VCC",  "red",    []],
+    ["esp:D13",  "bump0:1.l", "green", []], ["esp:GND.4", "bump0:2.l", "black", []],
+    ["esp:D12",  "bump1:1.l", "green", []], ["esp:GND.5", "bump1:2.l", "black", []],
+    ["esp:D4",   "bump2:1.l", "green", []], ["esp:GND.6", "bump2:2.l", "black", []],
+    ["esp:D2",   "bump3:1.l", "green", []], ["esp:GND.7", "bump3:2.l", "black", []],
+    ["esp:D15",  "bump4:1.l", "green", []], ["esp:GND.8", "bump4:2.l", "black", []],
+    ["esp:D16",  "bump5:1.l", "green", []], ["esp:GND.9", "bump5:2.l", "black", []],
+    ["esp:D17",  "bump6:1.l", "green", []], ["esp:GND.10","bump6:2.l", "black", []],
+    ["esp:D19",  "bump7:1.l", "green", []], ["esp:GND.11","bump7:2.l", "black", []]
+  ]
+}

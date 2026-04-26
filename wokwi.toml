@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+elf = build/lawnmower.elf
+firmware = build/lawnmower.bin

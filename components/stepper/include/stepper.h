@@ -1,0 +1,10 @@
+#pragma once
+#include "esp_err.h"
+#include <stdbool.h>
+#include <stdint.h>
+
+esp_err_t stepper_init(void);
+void stepper_forward(uint32_t steps);
+void stepper_backward(uint32_t steps);
+void stepper_turn(int degrees);
+void stepper_stop(void);
