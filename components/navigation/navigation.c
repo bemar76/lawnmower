@@ -2,6 +2,7 @@
 #include "stepper.h"
 #include "hcsr04.h"
 #include "bumper.h"
+#include "blade.h"
 #include "lcd.h"
 #include "config.h"
 #include "freertos/FreeRTOS.h"
@@ -35,6 +36,7 @@ void navigation_task(void *arg)
             if (!forward_shown) {
                 lcd_printf(0, 0, "Direction:      ");
                 lcd_printf(1, 0, ">> FORWARD >>   ");
+                blade_on();
                 forward_shown = true;
             }
             int dist_cm = hcsr04_measure_cm();
@@ -54,6 +56,7 @@ void navigation_task(void *arg)
 
         case NAV_STATE_OBSTACLE_DETECTED:
             ESP_LOGI(TAG, "Obstacle — reversing %lu steps", (unsigned long)CFG_REVERSE_STEPS);
+            blade_off();
             lcd_printf(0, 0, "!! COLLISION !! ");
             lcd_printf(1, 0, "Stopping...     ");
             forward_shown = false;

@@ -46,3 +46,6 @@ static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
 #define CFG_LCD_SDA_GPIO    16
 #define CFG_LCD_SCL_GPIO    17
 #define CFG_LCD_I2C_ADDR    0x27
+
+/* ── Blade motor relay ───────────────────────────────────────────────────── */
+#define CFG_BLADE_RELAY_GPIO  19

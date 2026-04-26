@@ -8,6 +8,7 @@
 #include "hcsr04.h"
 #include "bumper.h"
 #include "navigation.h"
+#include "blade.h"
 #include "lcd.h"
 #include "config.h"
 
@@ -56,6 +57,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(hcsr04_init(CFG_SONAR_TRIG_GPIO, CFG_SONAR_ECHO_GPIO));
     ESP_ERROR_CHECK(bumper_init());
+    ESP_ERROR_CHECK(blade_init());
 
     lcd_printf(1, 0, "Ready!          ");
     vTaskDelay(pdMS_TO_TICKS(300));

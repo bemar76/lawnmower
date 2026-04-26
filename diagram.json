@@ -53,6 +53,10 @@
 
     { "type": "wokwi-lcd1602", "id": "lcd", "top": 560, "left": -100,
       "attrs": { "pins": "i2c", "i2cAddress": "0x27" } },
+
+    { "type": "wokwi-relay-module", "id": "relay", "top": 300, "left": 300, "attrs": {} },
+    { "type": "wokwi-dc-motor",     "id": "blade_motor", "top": 300, "left": 500, "attrs": { "label": "Blade" } },
+    { "type": "wokwi-led",          "id": "led_blade", "top": 240, "left": 500, "attrs": { "color": "red" } },
     {
       "type": "wokwi-pushbutton",
       "id": "bump_left1",
@@ -154,6 +158,15 @@
     [ "esp:TX2",    "lcd:SCL", "yellow", [] ],
     [ "esp:3V3",    "lcd:VCC", "red",    [] ],
     [ "esp:GND.1",  "lcd:GND", "black",  [] ],
+
+    [ "esp:D19",   "relay:IN",  "orange", [] ],
+    [ "esp:VIN",   "relay:VCC", "red",    [] ],
+    [ "esp:GND.2", "relay:GND", "black",  [] ],
+    [ "esp:VIN",   "relay:COM", "red",    [] ],
+    [ "relay:NO",  "blade_motor:A", "red",    [] ],
+    [ "relay:NO",  "led_blade:A",   "red",    [] ],
+    [ "esp:GND.2", "blade_motor:B", "black",  [] ],
+    [ "esp:GND.2", "led_blade:C",   "black",  [] ],
     [ "esp:D13", "bump_left1:1.l", "green", [] ],
     [ "esp:GND.6", "bump_left1:2.l", "black", [] ],
     [ "esp:D13", "bump_left2:1.l", "green", [] ],
