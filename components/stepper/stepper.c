@@ -36,6 +36,15 @@ static uint32_t degrees_to_steps(int degrees)
     return (uint32_t)(steps + 0.5);
 }
 
+/* Set direction LEDs: green when forward, red when backward */
+static void set_direction_leds(bool left_fwd, bool right_fwd)
+{
+    gpio_set_level(CFG_LEFT_LED_GREEN_GPIO,  left_fwd  ? 1 : 0);
+    gpio_set_level(CFG_LEFT_LED_RED_GPIO,    left_fwd  ? 0 : 1);
+    gpio_set_level(CFG_RIGHT_LED_GREEN_GPIO, right_fwd ? 1 : 0);
+    gpio_set_level(CFG_RIGHT_LED_RED_GPIO,   right_fwd ? 0 : 1);
+}
+
 esp_err_t stepper_init(void)
 {
     ESP_LOGI(TAG, "Initialising stepper GPIOs");
@@ -47,13 +56,25 @@ esp_err_t stepper_init(void)
     configure_output(CFG_RIGHT_EN_GPIO);
     gpio_set_level(CFG_LEFT_EN_GPIO,  1);
     gpio_set_level(CFG_RIGHT_EN_GPIO, 1);
+
+    /* Direction indicator LEDs */
+    configure_output(CFG_LEFT_LED_GREEN_GPIO);
+    configure_output(CFG_LEFT_LED_RED_GPIO);
+    configure_output(CFG_RIGHT_LED_GREEN_GPIO);
+    configure_output(CFG_RIGHT_LED_RED_GPIO);
+    gpio_set_level(CFG_LEFT_LED_GREEN_GPIO,  0);
+    gpio_set_level(CFG_LEFT_LED_RED_GPIO,    0);
+    gpio_set_level(CFG_RIGHT_LED_GREEN_GPIO, 0);
+    gpio_set_level(CFG_RIGHT_LED_RED_GPIO,   0);
+
     return ESP_OK;
 }
 
 void stepper_forward(uint32_t steps)
 {
     gpio_set_level(CFG_LEFT_DIR_GPIO,  0);
-    gpio_set_level(CFG_RIGHT_DIR_GPIO, 1);
+    gpio_set_level(CFG_RIGHT_DIR_GPIO, 1);   /* mirrored mount */
+    set_direction_leds(true, true);
     gpio_set_level(CFG_LEFT_EN_GPIO,   0);
     gpio_set_level(CFG_RIGHT_EN_GPIO,  0);
     for (uint32_t i = 0; i < steps; i++) {
@@ -67,6 +88,7 @@ void stepper_backward(uint32_t steps)
 {
     gpio_set_level(CFG_LEFT_DIR_GPIO,  1);
     gpio_set_level(CFG_RIGHT_DIR_GPIO, 0);
+    set_direction_leds(false, false);
     gpio_set_level(CFG_LEFT_EN_GPIO,   0);
     gpio_set_level(CFG_RIGHT_EN_GPIO,  0);
     for (uint32_t i = 0; i < steps; i++) {
@@ -87,6 +109,7 @@ void stepper_turn(int degrees)
         gpio_set_level(CFG_LEFT_DIR_GPIO,  1);
         gpio_set_level(CFG_RIGHT_DIR_GPIO, 1);
     }
+    set_direction_leds(degrees > 0, degrees < 0);
     gpio_set_level(CFG_LEFT_EN_GPIO,  0);
     gpio_set_level(CFG_RIGHT_EN_GPIO, 0);
     for (uint32_t i = 0; i < steps; i++) {
@@ -100,4 +123,5 @@ void stepper_stop(void)
 {
     gpio_set_level(CFG_LEFT_EN_GPIO,  1);
     gpio_set_level(CFG_RIGHT_EN_GPIO, 1);
+    /* LEDs intentionally left as-is: they show the last direction */
 }

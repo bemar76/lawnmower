@@ -11,11 +11,16 @@
 
 /* ── HC-SR04 pins ────────────────────────────────────────────────────────── */
 #define CFG_SONAR_TRIG_GPIO     5
-#define CFG_SONAR_ECHO_GPIO     18
+#define CFG_SONAR_ECHO_GPIO     35   /* GPIO 35 is input-only — perfect for echo */
 
-/* ── Bumper switch GPIOs (8 switches, active-low with pull-up) ───────────── */
-#define CFG_BUMPER_COUNT        8
-static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2, 15, 16, 17, 19};
+/* ── Bumper switch GPIOs (4 sides; 2 physical switches per side wired in parallel) ── */
+/* Index: 0=left  1=front  2=right  3=back */
+#define CFG_BUMPER_COUNT        4
+static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
+#define CFG_BUMPER_LEFT   0
+#define CFG_BUMPER_FRONT  1
+#define CFG_BUMPER_RIGHT  2
+#define CFG_BUMPER_BACK   3
 
 /* ── Obstacle avoidance ──────────────────────────────────────────────────── */
 /* Distance threshold in cm — stop and reverse if closer than this */
@@ -29,13 +34,31 @@ static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2, 15, 16, 17,
 
 /* ── Stepper motor ───────────────────────────────────────────────────────── */
 /* Steps per revolution for the stepper driver micro-step setting */
-#define CFG_STEPS_PER_REV       200
+#define CFG_STEPS_PER_REV           200
 
-/* Delay between steps in microseconds (controls speed) */
-#define CFG_STEP_DELAY_US       800
+/* Wheel diameter in mm (physical measurement) */
+#define CFG_WHEEL_DIAMETER_MM       100
+
+/* Wheel circumference in mm — measure the real wheel for accuracy.
+ * Approximation: diameter_mm * 314 / 100  (π ≈ 3.14) */
+#define CFG_WHEEL_CIRCUMFERENCE_MM  314
 
 /* Wheel base in mm (distance between left and right wheels) */
-#define CFG_WHEELBASE_MM        300
+#define CFG_WHEELBASE_MM            300
 
-/* Wheel circumference in mm */
-#define CFG_WHEEL_CIRCUMFERENCE_MM  200
+/* Maximum forward/backward speed in mm/s.
+ * 1 km/h = 278 mm/s   |   0.5 km/h = 139 mm/s */
+#define CFG_MAX_SPEED_MM_S          278
+
+/* Step delay derived from speed — do not edit directly, change CFG_MAX_SPEED_MM_S.
+ * delay_us = 1 000 000 * circumference / (steps_per_rev * speed_mm_s) */
+#define CFG_STEP_DELAY_US \
+    (1000000UL * CFG_WHEEL_CIRCUMFERENCE_MM / (CFG_STEPS_PER_REV * CFG_MAX_SPEED_MM_S))
+
+/* ── Direction indicator LEDs ────────────────────────────────────────────── */
+/* Left motor: green = forward, red = backward */
+#define CFG_LEFT_LED_GREEN_GPIO   21
+#define CFG_LEFT_LED_RED_GPIO     22
+/* Right motor: green = forward, red = backward */
+#define CFG_RIGHT_LED_GREEN_GPIO  23
+#define CFG_RIGHT_LED_RED_GPIO    18
