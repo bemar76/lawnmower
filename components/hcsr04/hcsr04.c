@@ -3,6 +3,8 @@
 #include "esp_timer.h"
 #include "esp_log.h"
 #include "esp_rom_sys.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 static const char *TAG = "hcsr04";
 
@@ -50,17 +52,17 @@ int hcsr04_measure_cm(void)
     int64_t start = esp_timer_get_time();
     while (gpio_get_level(s_echo_gpio) == 0) {
         if ((esp_timer_get_time() - start) > ECHO_TIMEOUT_US) {
-            ESP_LOGW(TAG, "Timeout waiting for echo rising edge");
-            return -1;
+            return -1;  /* no echo — no obstacle assumed */
         }
+        taskYIELD();
     }
 
     int64_t echo_start = esp_timer_get_time();
     while (gpio_get_level(s_echo_gpio) == 1) {
         if ((esp_timer_get_time() - echo_start) > ECHO_TIMEOUT_US) {
-            ESP_LOGW(TAG, "Timeout waiting for echo falling edge");
             return -1;
         }
+        taskYIELD();
     }
 
     int64_t echo_end = esp_timer_get_time();

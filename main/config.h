@@ -11,31 +11,33 @@
 
 /* ── HC-SR04 pins ────────────────────────────────────────────────────────── */
 #define CFG_SONAR_TRIG_GPIO     5
-#define CFG_SONAR_ECHO_GPIO     18
+#define CFG_SONAR_ECHO_GPIO     35   /* GPIO 35 is input-only — perfect for echo */
 
-/* ── Bumper switch GPIOs (8 switches, active-low with pull-up) ───────────── */
-#define CFG_BUMPER_COUNT        8
-static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2, 15, 16, 17, 19};
+/* ── Bumper switch GPIOs (4 sides; 2 physical switches per side wired in parallel) ── */
+/* Index: 0=left  1=front  2=right  3=back */
+#define CFG_BUMPER_COUNT        4
+static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
+#define CFG_BUMPER_LEFT   0
+#define CFG_BUMPER_FRONT  1
+#define CFG_BUMPER_RIGHT  2
+#define CFG_BUMPER_BACK   3
 
 /* ── Obstacle avoidance ──────────────────────────────────────────────────── */
-/* Distance threshold in cm — stop and reverse if closer than this */
 #define CFG_OBSTACLE_DIST_CM    20
-
-/* Distance to reverse after hitting obstacle (in stepper steps) */
 #define CFG_REVERSE_STEPS       400
-
-/* Degrees to turn after reversing (0–360) */
 #define CFG_TURN_DEGREES        120
 
 /* ── Stepper motor ───────────────────────────────────────────────────────── */
-/* Steps per revolution for the stepper driver micro-step setting */
-#define CFG_STEPS_PER_REV       200
+#define CFG_STEPS_PER_REV           200
+#define CFG_WHEEL_DIAMETER_MM       100
+#define CFG_WHEEL_CIRCUMFERENCE_MM  314
+#define CFG_WHEELBASE_MM            300
+#define CFG_MAX_SPEED_MM_S          278
+#define CFG_STEP_DELAY_US \
+    (1000000UL * CFG_WHEEL_CIRCUMFERENCE_MM / (CFG_STEPS_PER_REV * CFG_MAX_SPEED_MM_S))
 
-/* Delay between steps in microseconds (controls speed) */
-#define CFG_STEP_DELAY_US       800
-
-/* Wheel base in mm (distance between left and right wheels) */
-#define CFG_WHEELBASE_MM        300
-
-/* Wheel circumference in mm */
-#define CFG_WHEEL_CIRCUMFERENCE_MM  200
+/* ── Direction indicator LEDs ────────────────────────────────────────────── */
+#define CFG_LEFT_LED_GREEN_GPIO   21
+#define CFG_LEFT_LED_RED_GPIO     22
+#define CFG_RIGHT_LED_GREEN_GPIO  23
+#define CFG_RIGHT_LED_RED_GPIO    18
