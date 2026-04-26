@@ -2,6 +2,7 @@
 #include "stepper.h"
 #include "hcsr04.h"
 #include "bumper.h"
+#include "lcd.h"
 #include "config.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -21,6 +22,7 @@ typedef enum {
 void navigation_task(void *arg)
 {
     nav_state_t state = NAV_STATE_FORWARD;
+    bool        forward_shown = false;
     ESP_LOGI(TAG, "Navigation task started");
 
     /* Abort stepper burst immediately if a bumper is triggered */
@@ -30,6 +32,11 @@ void navigation_task(void *arg)
         switch (state) {
 
         case NAV_STATE_FORWARD: {
+            if (!forward_shown) {
+                lcd_printf(0, 0, "Direction:      ");
+                lcd_printf(1, 0, ">> FORWARD >>   ");
+                forward_shown = true;
+            }
             int dist_cm = hcsr04_measure_cm();
             if (dist_cm >= 0 && dist_cm < CFG_OBSTACLE_DIST_CM) {
                 ESP_LOGW(TAG, "Sonar obstacle at %d cm", dist_cm);
@@ -47,18 +54,25 @@ void navigation_task(void *arg)
 
         case NAV_STATE_OBSTACLE_DETECTED:
             ESP_LOGI(TAG, "Obstacle — reversing %lu steps", (unsigned long)CFG_REVERSE_STEPS);
+            lcd_printf(0, 0, "!! COLLISION !! ");
+            lcd_printf(1, 0, "Stopping...     ");
+            forward_shown = false;
             stepper_set_abort_cb(NULL);   /* disable during recovery — latch still set */
             bumper_clear_latch();
             state = NAV_STATE_REVERSING;
             break;
 
         case NAV_STATE_REVERSING:
+            lcd_printf(0, 0, "Reversing...    ");
+            lcd_printf(1, 0, "<<< BACK <<<    ");
             stepper_backward(CFG_REVERSE_STEPS);
             state = NAV_STATE_TURNING;
             break;
 
         case NAV_STATE_TURNING:
             ESP_LOGI(TAG, "Turning %d degrees", CFG_TURN_DEGREES);
+            lcd_printf(0, 0, "Turning...      ");
+            lcd_printf(1, 0, "%d deg          ", CFG_TURN_DEGREES);
             stepper_turn(CFG_TURN_DEGREES);
             bumper_clear_latch();                        /* clear any hits during turn */
             stepper_set_abort_cb(bumper_any_pressed);    /* re-enable for forward */

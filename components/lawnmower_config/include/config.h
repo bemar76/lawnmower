@@ -62,3 +62,8 @@ static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
 /* Right motor: green = forward, red = backward */
 #define CFG_RIGHT_LED_GREEN_GPIO  23
 #define CFG_RIGHT_LED_RED_GPIO    18
+
+/* ── LCD display (16×2, I2C via PCF8574 backpack) ───────────────────────── */
+#define CFG_LCD_SDA_GPIO    16
+#define CFG_LCD_SCL_GPIO    17
+#define CFG_LCD_I2C_ADDR    0x27
