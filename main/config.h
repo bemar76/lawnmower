@@ -1,4 +1,5 @@
 #pragma once
+#include "esp_adc/adc_oneshot.h"  /* for ADC_CHANNEL_x types */
 
 /* ── Motor pins ─────────────────────────────────────────────────────────── */
 #define CFG_LEFT_STEP_GPIO      25
@@ -42,10 +43,14 @@ static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
 #define CFG_RIGHT_LED_GREEN_GPIO  23
 #define CFG_RIGHT_LED_RED_GPIO    18
 
-/* ── LCD display (16×2, I2C via PCF8574 backpack) ───────────────────────── */
+/* ── LCD display (20×4, I2C via PCF8574 backpack) ─────────────────────────────────────────────────────────── */
 #define CFG_LCD_SDA_GPIO    16
 #define CFG_LCD_SCL_GPIO    17
 #define CFG_LCD_I2C_ADDR    0x27
 
-/* ── Blade motor relay ───────────────────────────────────────────────────── */
-#define CFG_BLADE_RELAY_GPIO  19
+/* ── Blade motor (BLDC via ESC, PWM-controlled) ───────────────────────────────────── */
+#define CFG_BLADE_PWM_GPIO   19
+#define CFG_BLADE_MAX_RPM    3000UL
+
+/* ── Battery ADC ────────────────────────────────────────────────────────────────── */
+#define CFG_BATTERY_ADC_CHANNEL  ADC_CHANNEL_0   /* GPIO 36 / VP */

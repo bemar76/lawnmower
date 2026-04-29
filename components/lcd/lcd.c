@@ -129,7 +129,7 @@ void lcd_print(const char *str)
 
 void lcd_printf(uint8_t row, uint8_t col, const char *fmt, ...)
 {
-    char buf[17];  /* 16 visible chars + NUL */
+    char buf[21];  /* 20 visible chars + NUL */
     va_list args;
     va_start(args, fmt);
     vsnprintf(buf, sizeof(buf), fmt, args);
@@ -137,8 +137,8 @@ void lcd_printf(uint8_t row, uint8_t col, const char *fmt, ...)
 
     /* Pad with spaces to overwrite any leftover characters on the row */
     int len = (int)strlen(buf);
-    while (len < 16) { buf[len++] = ' '; }
-    buf[16] = '\0';
+    while (len < 20) { buf[len++] = ' '; }
+    buf[20] = '\0';
 
     lcd_set_cursor(row, col);
     lcd_print(buf);

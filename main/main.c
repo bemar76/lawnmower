@@ -9,6 +9,7 @@
 #include "bumper.h"
 #include "navigation.h"
 #include "blade.h"
+#include "battery.h"
 #include "lcd.h"
 #include "config.h"
 
@@ -18,8 +19,8 @@ static const char *TAG = "main";
 static void led_selftest(void)
 {
     ESP_LOGI(TAG, "LED self-test");
-    lcd_printf(0, 0, "** LAWNMOWER ** ");
-    lcd_printf(1, 0, "Self-test: LEDs ");
+    lcd_printf(0, 0, "** LAWNMOWER **     ");
+    lcd_printf(1, 0, "Self-test: LEDs     ");
 
     /* Green phase */
     gpio_set_level(CFG_LEFT_LED_GREEN_GPIO,  1);
@@ -39,7 +40,7 @@ static void led_selftest(void)
     gpio_set_level(CFG_LEFT_LED_RED_GPIO,    0);
     gpio_set_level(CFG_RIGHT_LED_RED_GPIO,   0);
 
-    lcd_printf(1, 0, "Self-test OK!   ");
+    lcd_printf(1, 0, "Self-test OK!       ");
     vTaskDelay(pdMS_TO_TICKS(500));
     ESP_LOGI(TAG, "LED self-test done");
 }
@@ -49,8 +50,8 @@ void app_main(void)
     ESP_LOGI(TAG, "Lawnmower starting up");
 
     ESP_ERROR_CHECK(lcd_init());
-    lcd_printf(0, 0, "** LAWNMOWER ** ");
-    lcd_printf(1, 0, "Starting...     ");
+    lcd_printf(0, 0, "** LAWNMOWER **     ");
+    lcd_printf(1, 0, "Starting...         ");
 
     ESP_ERROR_CHECK(stepper_init());
     led_selftest();
@@ -58,11 +59,12 @@ void app_main(void)
     ESP_ERROR_CHECK(hcsr04_init(CFG_SONAR_TRIG_GPIO, CFG_SONAR_ECHO_GPIO));
     ESP_ERROR_CHECK(bumper_init());
     ESP_ERROR_CHECK(blade_init());
+    ESP_ERROR_CHECK(battery_init());
 
-    lcd_printf(1, 0, "Ready!          ");
+    lcd_printf(1, 0, "Ready!              ");
     vTaskDelay(pdMS_TO_TICKS(300));
 
-    xTaskCreatePinnedToCore(navigation_task, "nav", 4096, NULL, 5, NULL, 0);
+    xTaskCreatePinnedToCore(navigation_task, "nav", 6144, NULL, 5, NULL, 0);
 
     ESP_LOGI(TAG, "All tasks started");
 }
