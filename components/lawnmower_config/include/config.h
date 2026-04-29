@@ -78,3 +78,23 @@ static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
 /* ── Battery ADC ────────────────────────────────────────────────────────────────── */
 /* GPIO 36 (VP) = ADC1 channel 0 — connect voltage divider or potentiometer.  */
 #define CFG_BATTERY_ADC_CHANNEL  ADC_CHANNEL_0   /* GPIO 36 / VP */
+
+/* ── Stepper FAULT detection (A4988 /FAULT pin, active-low, open-drain) ─────────── */
+/* GPIO34/39 have NO internal pull-ups (input-only pins) — do not use for /FAULT.    */
+/* GPIO15 and GPIO0 have internal pull-ups and are otherwise free on this board.     */
+/* On real hardware: GPIO0 has an on-board 10 kΩ pull-up to 3V3 on DevKit modules.  */
+#define CFG_STEPPER_FAULT_ENABLED 1   /* 1 = enabled, 0 = disable for testing */
+#define CFG_STEPPER_FAULT_L_GPIO  15   /* Left  A4988 /FAULT */
+#define CFG_STEPPER_FAULT_R_GPIO   3   /* Right A4988 /FAULT (GPIO3 / RX0) */
+
+/* ── Blade Hall-sensor (PCNT pulse counting) ─────────────────────────────────────── */
+/* Set to 1 on real hardware. Keep 0 for Wokwi (no automatic pulse source available). */
+#define CFG_BLADE_HALL_ENABLED    0
+#define CFG_BLADE_HALL_GPIO       15   /* Hall pulse input GPIO — share with FAULT_L if HALL disabled */
+#define CFG_BLADE_HALL_PPR        6    /* Pulses per revolution (3-phase BLDC = 6 edges) */
+
+/* ── Stall detection thresholds ──────────────────────────────────────────────────── */
+/* Blade: declare stall if ON but no hall pulses received within this window (ms).    */
+#define CFG_BLADE_STALL_MS        500
+/* Navigation: declare stall if FORWARD runs longer than this without an incident (ms). */
+#define CFG_FORWARD_TIMEOUT_MS    30000

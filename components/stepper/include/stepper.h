@@ -13,3 +13,7 @@ void stepper_stop(void);
  * If it returns true the current move is aborted immediately.
  * Pass NULL to disable. */
 void stepper_set_abort_cb(bool (*cb)(void));
+
+/* Set a callback invoked when an A4988 /FAULT pin goes active-low.
+ * Called from the step-loop task context (not an ISR). Pass NULL to disable. */
+void stepper_set_fault_cb(void (*cb)(void));

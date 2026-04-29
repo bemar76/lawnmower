@@ -57,6 +57,7 @@ void app_main(void)
     led_selftest();
 
     ESP_ERROR_CHECK(hcsr04_init(CFG_SONAR_TRIG_GPIO, CFG_SONAR_ECHO_GPIO));
+    hcsr04_start_task();
     ESP_ERROR_CHECK(bumper_init());
     ESP_ERROR_CHECK(blade_init());
     ESP_ERROR_CHECK(battery_init());

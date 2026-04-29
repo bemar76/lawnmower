@@ -9,9 +9,12 @@
 static const char *TAG = "hcsr04";
 
 #define ECHO_TIMEOUT_US  25000
+/* HC-SR04 datasheet: min 60 ms between triggers. Task delay covers the rest. */
+#define SONAR_TASK_DELAY_MS  50
 
-static int s_trig_gpio = -1;
-static int s_echo_gpio = -1;
+static int              s_trig_gpio = -1;
+static int              s_echo_gpio = -1;
+static volatile int32_t s_last_cm   = -1;  /* updated by background task */
 
 esp_err_t hcsr04_init(int trig_gpio, int echo_gpio)
 {
@@ -68,4 +71,23 @@ int hcsr04_measure_cm(void)
     int64_t echo_end = esp_timer_get_time();
     int distance_cm = (int)((echo_end - echo_start) * 0.0343f / 2.0f);
     return distance_cm;
+}
+
+static void hcsr04_task(void *arg)
+{
+    while (1) {
+        s_last_cm = (int32_t)hcsr04_measure_cm();
+        vTaskDelay(pdMS_TO_TICKS(SONAR_TASK_DELAY_MS));
+    }
+}
+
+void hcsr04_start_task(void)
+{
+    xTaskCreatePinnedToCore(hcsr04_task, "sonar", 2048, NULL, 5, NULL, 1);
+    ESP_LOGI(TAG, "Sonar background task started on Core 1");
+}
+
+int hcsr04_get_last_cm(void)
+{
+    return (int)s_last_cm;
 }

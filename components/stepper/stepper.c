@@ -8,10 +8,16 @@
 static const char *TAG = "stepper";
 
 static bool (*s_abort_cb)(void) = NULL;
+static void (*s_fault_cb)(void) = NULL;
 
 void stepper_set_abort_cb(bool (*cb)(void))
 {
     s_abort_cb = cb;
+}
+
+void stepper_set_fault_cb(void (*cb)(void))
+{
+    s_fault_cb = cb;
 }
 static void configure_output(int gpio)
 {
@@ -23,6 +29,39 @@ static void configure_output(int gpio)
         .intr_type    = GPIO_INTR_DISABLE,
     };
     ESP_ERROR_CHECK(gpio_config(&cfg));
+}
+
+/* GPIO34/39 are input-only on real ESP32 (no internal pull-up).
+ * External 10 kΩ pull-up to 3V3 is required on real hardware.
+ * In Wokwi, gpio_config() accepts PULLUP_ENABLE for these pins even though
+ * real hardware ignores it — so the simulation reads HIGH when unpressed. */
+#if CFG_STEPPER_FAULT_ENABLED
+static void configure_fault_input(int gpio)
+{
+    gpio_config_t cfg = {
+        .pin_bit_mask = (1ULL << gpio),
+        .mode         = GPIO_MODE_INPUT,
+        .pull_up_en   = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type    = GPIO_INTR_DISABLE,
+    };
+    ESP_ERROR_CHECK(gpio_config(&cfg));
+}
+#endif
+
+static bool check_fault(void)
+{
+#if CFG_STEPPER_FAULT_ENABLED
+    if (gpio_get_level(CFG_STEPPER_FAULT_L_GPIO) == 0 ||
+        gpio_get_level(CFG_STEPPER_FAULT_R_GPIO) == 0) {
+        ESP_LOGE(TAG, "Motor /FAULT active — aborting move");
+        gpio_set_level(CFG_LEFT_EN_GPIO,  1);
+        gpio_set_level(CFG_RIGHT_EN_GPIO, 1);
+        if (s_fault_cb) s_fault_cb();
+        return true;
+    }
+#endif
+    return false;
 }
 
 static void step_once(int step_gpio)
@@ -73,6 +112,12 @@ esp_err_t stepper_init(void)
     gpio_set_level(CFG_RIGHT_LED_GREEN_GPIO, 0);
     gpio_set_level(CFG_RIGHT_LED_RED_GPIO,   0);
 
+    /* A4988 /FAULT inputs (active-low, open-drain; external pull-up required) */
+#if CFG_STEPPER_FAULT_ENABLED
+    configure_fault_input(CFG_STEPPER_FAULT_L_GPIO);
+    configure_fault_input(CFG_STEPPER_FAULT_R_GPIO);
+#endif
+
     return ESP_OK;
 }
 
@@ -85,6 +130,7 @@ void stepper_forward(uint32_t steps)
     gpio_set_level(CFG_RIGHT_EN_GPIO,  0);
     for (uint32_t i = 0; i < steps; i++) {
         if (s_abort_cb && s_abort_cb()) break;
+        if (check_fault()) break;
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }
@@ -100,6 +146,7 @@ void stepper_backward(uint32_t steps)
     gpio_set_level(CFG_RIGHT_EN_GPIO,  0);
     for (uint32_t i = 0; i < steps; i++) {
         if (s_abort_cb && s_abort_cb()) break;
+        if (check_fault()) break;
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }
@@ -122,6 +169,7 @@ void stepper_turn(int degrees)
     gpio_set_level(CFG_RIGHT_EN_GPIO, 0);
     for (uint32_t i = 0; i < steps; i++) {
         if (s_abort_cb && s_abort_cb()) break;
+        if (check_fault()) break;
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }
