@@ -134,7 +134,8 @@ void stepper_forward(uint32_t steps)
         step_once(CFG_LEFT_STEP_GPIO);
         step_once(CFG_RIGHT_STEP_GPIO);
     }
-    stepper_stop();
+    /* EN stays LOW — motors remain energised for the next burst.
+     * Navigation calls stepper_stop() explicitly on state change. */
 }
 
 void stepper_backward(uint32_t steps)

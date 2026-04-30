@@ -84,8 +84,8 @@ static const int CFG_BUMPER_GPIOS[CFG_BUMPER_COUNT] = {13, 12, 4, 2};
 /* GPIO15 and GPIO0 have internal pull-ups and are otherwise free on this board.     */
 /* On real hardware: GPIO0 has an on-board 10 kΩ pull-up to 3V3 on DevKit modules.  */
 #define CFG_STEPPER_FAULT_ENABLED 1   /* 1 = enabled, 0 = disable for testing */
-#define CFG_STEPPER_FAULT_L_GPIO  15   /* Left  A4988 /FAULT */
-#define CFG_STEPPER_FAULT_R_GPIO   3   /* Right A4988 /FAULT (GPIO3 / RX0) */
+#define CFG_STEPPER_FAULT_L_GPIO  10   /* Left  A4988 /FAULT */
+#define CFG_STEPPER_FAULT_R_GPIO   9   /* Right A4988 /FAULT */
 
 /* ── Blade Hall-sensor (PCNT pulse counting) ─────────────────────────────────────── */
 /* Set to 1 on real hardware. Keep 0 for Wokwi (no automatic pulse source available). */

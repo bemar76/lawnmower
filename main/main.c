@@ -12,6 +12,7 @@
 #include "battery.h"
 #include "lcd.h"
 #include "config.h"
+#include "webserver.h"
 
 static const char *TAG = "main";
 
@@ -61,6 +62,8 @@ void app_main(void)
     ESP_ERROR_CHECK(bumper_init());
     ESP_ERROR_CHECK(blade_init());
     ESP_ERROR_CHECK(battery_init());
+
+    ESP_ERROR_CHECK(webserver_start());
 
     lcd_printf(1, 0, "Ready!              ");
     vTaskDelay(pdMS_TO_TICKS(300));
